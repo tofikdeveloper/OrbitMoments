@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Moments</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="rail-logo"><img src="icon.svg" alt="Orbit Moments" width="38" height="38"></div>
+    <nav class="nav">
+      <button data-page="library" class="active"><span class="ico" data-icon="film"></span><span data-t="rail.library"></span><em id="clipCount"></em></button>
+      <button data-page="games"><span class="ico" data-icon="gamepad"></span><span data-t="rail.games"></span></button>
+      <button data-page="capture"><span class="ico" data-icon="aperture"></span><span data-t="rail.capture"></span></button>
+      <button data-page="audio"><span class="ico" data-icon="wave"></span><span data-t="rail.audio"></span></button>
+      <button data-page="general"><span class="ico" data-icon="sliders"></span><span data-t="rail.general"></span></button>
+    </nav>
+  </aside>
+
+  <div class="content">
+  <header class="topbar">
+    <label class="search-box"><span class="ico" data-icon="search"></span><input id="search" type="search" data-tp="library.search" spellcheck="false"></label>
+    <div class="status-pill" id="statusCard">
+      <span class="pulse" id="statusDot"></span>
+      <div class="status-text">
+        <div class="status-title" id="statusTitle"></div>
+        <div class="status-sub" id="statusSub"></div>
+      </div>
+      <div class="status-game" id="statusGame" hidden><span class="ico" data-icon="gamepad"></span><span id="statusGameName"></span></div>
+      <div class="meter"><i id="bufferFill"></i></div>
+    </div>
+    <div class="top-actions">
+      <button class="button ghost icon-only" id="shotBtn" data-tt="action.screenshot"><span class="ico" data-icon="camera"></span></button>
+      <button class="button ghost icon-only" id="bufferBtn"></button>
+      <button class="button ghost rec" id="recordBtn"></button>
+      <button class="button primary clip-btn" id="saveClipBtn"><span class="ico" data-icon="bolt"></span><span data-t="action.saveClip"></span><kbd id="saveKbd"></kbd></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Library -->
+    <section class="page feed active" id="page-library">
+      <div class="page-heading">
+        <div><h1 data-t="nav.library"></h1><p class="page-lead" id="librarySummary"></p></div>
+        <div class="heading-tools">
+          <select id="gameFilter" class="select"></select>
+          <select id="sortSelect" class="select">
+            <option value="new" data-t="sort.new"></option>
+            <option value="old" data-t="sort.old"></option>
+            <option value="long" data-t="sort.long"></option>
+            <option value="short" data-t="sort.short"></option>
+            <option value="big" data-t="sort.big"></option>
+            <option value="game" data-t="sort.game"></option>
+          </select>
+          <button class="button secondary square" id="openFolderBtn" data-tt="action.openFolder"><span class="ico" data-icon="folder"></span></button>
+        </div>
+      </div>
+      <div class="chip-tabs" id="libraryTabs"></div>
+      <div class="collection-bar" id="collectionBar" hidden>
+        <span class="muted" id="collectionInfo"></span>
+        <button class="button subtle" id="renameCollection" data-t="collection.rename"></button>
+        <button class="button subtle" id="deleteCollection" data-t="collection.delete"></button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden>
+        <img class="empty-art" src="icon.svg" alt="" width="64" height="64">
+        <h2 data-t="library.emptyTitle"></h2>
+        <p class="muted" id="emptyText"></p>
+      </div>
+    </section>
+
+    <!-- Viewer -->
+    <section class="page wide" id="page-viewer">
+      <header class="viewer-head">
+        <button class="button secondary square" id="backBtn" data-tt="action.back"><span class="ico" data-icon="back"></span></button>
+        <div class="title-edit">
+          <input id="clipTitle" spellcheck="false" maxlength="120">
+          <div class="muted small" id="clipMeta"></div>
+        </div>
+        <div class="viewer-actions">
+          <button class="button secondary square" id="favBtn" data-tt="action.favourite"><span class="ico" data-icon="star"></span></button>
+          <div class="pop-anchor">
+            <button class="button secondary square" id="collectBtn" data-tt="collection.add"><span class="ico" data-icon="stack"></span></button>
+            <div class="popover" id="collectPop" hidden></div>
+          </div>
+          <button class="button secondary square" id="copyBtn" data-tt="action.copy"><span class="ico" data-icon="copy"></span></button>
+          <button class="button secondary square" id="revealBtn" data-tt="action.reveal"><span class="ico" data-icon="folder"></span></button>
+          <button class="button secondary square danger" id="deleteBtn" data-tt="action.delete"><span class="ico" data-icon="trash"></span></button>
+        </div>
+      </header>
+      <div class="viewer-body">
+        <div class="viewer-main">
+          <div class="player-wrap">
+            <video id="video" preload="metadata" playsinline></video>
+            <img id="still" alt="" hidden>
+            <div class="player-note" id="playerNote" hidden></div>
+            <button class="big-play" id="bigPlay"><span class="ico" data-icon="play"></span></button>
+          </div>
+          <div class="settings-card trim" id="trimCard">
+            <div class="trim-bar">
+              <button class="button secondary square" id="playBtn"><span class="ico" data-icon="play"></span></button>
+              <div class="time mono" id="timeNow">0:00</div>
+              <div class="timeline" id="timeline">
+                <div class="track"></div>
+                <div class="sel" id="sel"></div>
+                <div class="handle" id="hStart" data-tt="trim.start"></div>
+                <div class="handle" id="hEnd" data-tt="trim.end"></div>
+                <div class="playhead" id="playhead"></div>
+              </div>
+              <div class="time mono" id="timeTotal">0:00</div>
+              <button class="button secondary square" id="muteBtn"><span class="ico" data-icon="volume"></span></button>
+            </div>
+            <div class="trim-foot">
+              <div class="trim-info"><span class="ico" data-icon="scissors"></span><span id="trimInfo"></span><span class="muted small" data-t="trim.keys"></span></div>
+              <div class="trim-actions">
+                <button class="button subtle" id="trimReset" data-t="trim.reset"></button>
+                <button class="button secondary" id="trimReplace" data-t="trim.replace"></button>
+                <button class="button primary" id="trimSave" data-t="trim.saveNew"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="viewer-side">
+          <div class="settings-card side-card">
+            <h3 data-t="tags.title"></h3>
+            <div class="tags" id="tagBox"><input id="tagInput" data-tp="tags.add" maxlength="32" spellcheck="false"></div>
+            <p class="small muted" data-t="tags.hint"></p>
+          </div>
+          <div class="settings-card side-card" id="mixCard" hidden>
+            <h3 data-t="mix.title"></h3>
+            <p class="small muted" data-t="mix.hint"></p>
+            <label class="mix-row"><span data-t="mix.game"></span><input type="range" min="0" max="200" step="5" value="100" id="mixGame"><output class="mono" id="mixGameOut">100 %</output></label>
+            <label class="mix-row"><span data-t="mix.mic"></span><input type="range" min="0" max="200" step="5" value="100" id="mixMic"><output class="mono" id="mixMicOut">100 %</output></label>
+            <div class="mix-actions">
+              <button class="button secondary" id="mixReplace" data-t="trim.replace"></button>
+              <button class="button primary" id="mixSave" data-t="mix.save"></button>
+            </div>
+          </div>
+          <div class="settings-card side-card" id="infoCard">
+            <h3 data-t="info.title"></h3>
+            <dl class="facts" id="facts"></dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Games -->
+    <section class="page" id="page-games">
+      <div class="page-heading"><div><h1 data-t="nav.games"></h1><p class="page-lead" data-t="games.lead"></p></div></div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="settings-section">
+        <h2><span data-t="games.perGame"></span><span>01</span></h2>
+        <div class="settings-card" id="gameStats"></div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="games.detection"></span><span>02</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="games.detect"></h3><p data-t="games.detectHint"></p></div><button class="switch" role="switch" data-k="detectGames"><span></span></button></div>
+          <div class="setting-row"><div><h3 data-t="games.mode"></h3><p data-t="games.modeHint"></p></div>
+            <div class="seg" data-k="bufferMode"><button data-v="always" data-t="games.always"></button><button data-v="games" data-t="games.onlyGames"></button></div></div>
+          <div class="setting-row"><div><h3 data-t="games.now"></h3><p id="gameNow"></p></div><button class="button secondary" id="profileFromGame" data-t="games.addCurrent"></button></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="games.profiles"></span><span>03</span></h2>
+        <p class="section-note" data-t="games.profilesHint"></p>
+        <div id="profiles"></div>
+        <div class="settings-card add-profile">
+          <div class="setting-row"><div><h3 data-t="games.addProfile"></h3><p data-t="games.addProfileHint"></p></div>
+            <div class="inline"><select class="select" id="profileWindow"></select><button class="button secondary square" id="refreshWindows2" data-tt="action.refresh"><span class="ico" data-icon="refresh"></span></button><button class="button primary" id="addProfile" data-t="games.add"></button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capture settings -->
+    <section class="page" id="page-capture">
+      <div class="page-heading"><div><h1 data-t="nav.capture"></h1><p class="page-lead" data-t="capture.lead"></p></div></div>
+      <div class="settings-section">
+        <h2><span data-t="capture.buffer"></span><span>01</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="capture.bufferLength"></h3><p data-t="capture.bufferLengthHint"></p></div>
+            <select class="select" data-k="bufferSeconds" data-num>
+              <option value="15">15 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option><option value="90">1:30 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option>
+            </select></div>
+          <div class="setting-row"><div><h3 data-t="capture.bufferOnStart"></h3><p data-t="capture.bufferOnStartHint"></p></div><button class="switch" role="switch" data-k="bufferOnStart"><span></span></button></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="capture.target"></span><span>02</span></h2>
+        <div class="settings-card">
+          <div class="setting-row column">
+            <div><h3 data-t="capture.source"></h3><p data-t="capture.sourceHint"></p></div>
+            <div class="tiles" id="targetSeg">
+              <button data-v="screen"><span class="ico" data-icon="monitor"></span><b data-t="capture.screen"></b><small data-t="capture.screenHint"></small></button>
+              <button data-v="monitor"><span class="ico" data-icon="monitors"></span><b data-t="capture.monitor"></b><small data-t="capture.monitorHint"></small></button>
+              <button data-v="window"><span class="ico" data-icon="gamepad"></span><b data-t="capture.window"></b><small data-t="capture.windowHint"></small></button>
+            </div>
+          </div>
+          <div class="setting-row" id="monitorField"><div><h3 data-t="capture.whichMonitor"></h3></div><select class="select" id="monitorSelect"></select></div>
+          <div class="setting-row" id="windowField"><div><h3 data-t="capture.whichWindow"></h3><p data-t="capture.whichWindowHint"></p></div>
+            <div class="inline"><select class="select" id="windowSelect"></select><button class="button secondary square" id="refreshWindows" data-tt="action.refresh"><span class="ico" data-icon="refresh"></span></button></div></div>
+          <div class="setting-row"><div><h3 data-t="capture.cursor"></h3></div><button class="switch" role="switch" data-k="captureCursor"><span></span></button></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="capture.video"></span><span>03</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="capture.resolution"></h3><p data-t="capture.resolutionHint"></p></div>
+            <select class="select" data-k="resolution" data-num>
+              <option value="0" data-t="capture.native"></option><option value="2160">2160p</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option>
+            </select></div>
+          <div class="setting-row"><div><h3>FPS</h3></div>
+            <div class="seg" data-k="fps" data-num><button data-v="30">30</button><button data-v="60">60</button><button data-v="120">120</button><button data-v="144">144</button></div></div>
+          <div class="setting-row"><div><h3 data-t="capture.quality"></h3><p id="bitrateHint"></p></div>
+            <div class="seg" data-k="quality"><button data-v="low" data-t="capture.low"></button><button data-v="medium" data-t="capture.medium"></button><button data-v="high" data-t="capture.high"></button><button data-v="custom" data-t="capture.custom"></button></div></div>
+          <div class="setting-row" id="bitrateField"><div><h3 data-t="capture.bitrate"></h3></div>
+            <div class="slider"><input type="range" min="2" max="100" step="1" id="bitrate"><output class="mono" id="bitrateOut"></output></div></div>
+          <div class="setting-row"><div><h3 data-t="capture.codec"></h3><p id="codecHint"></p></div>
+            <div class="seg" data-k="codec" id="codecSeg"><button data-v="h264">H.264</button><button data-v="hevc">HEVC</button><button data-v="av1">AV1</button></div></div>
+          <div class="setting-row"><div><h3 data-t="capture.encoder"></h3><p id="encoderHint"></p></div>
+            <select class="select" data-k="encoder" id="encoderSelect">
+              <option value="auto" data-t="capture.auto"></option><option value="nvenc">NVIDIA NVENC</option><option value="amf">AMD AMF</option><option value="qsv">Intel Quick Sync</option><option value="x264" data-t="capture.cpu"></option>
+            </select></div>
+          <div class="setting-row"><div><h3 data-t="capture.gpuScaling"></h3><p id="gpuScalingHint"></p></div><button class="switch" role="switch" data-k="gpuScaling"><span></span></button></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="capture.hotkeys"></span><span>04</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="action.saveClip"></h3><p id="saveHotkeyErr" class="err" hidden data-t="capture.hotkeyTaken"></p></div><button class="hotkey" data-hk="saveHotkey"></button></div>
+          <div class="setting-row"><div><h3 data-t="capture.recordHotkey"></h3><p id="recordHotkeyErr" class="err" hidden data-t="capture.hotkeyTaken"></p></div><button class="hotkey" data-hk="recordHotkey"></button></div>
+          <div class="setting-row"><div><h3 data-t="capture.shotHotkey"></h3><p data-t="capture.shotHotkeyHint"></p><p id="shotHotkeyErr" class="err" hidden data-t="capture.hotkeyTaken"></p></div><button class="hotkey" data-hk="screenshotHotkey"></button></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="capture.storage"></span><span>05</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="capture.folder"></h3><p class="mono path" id="folderPath"></p></div>
+            <div class="inline"><button class="button secondary" id="changeFolder" data-t="action.change"></button><button class="button secondary square" id="openFolder2" data-tt="action.openFolder"><span class="ico" data-icon="folder"></span></button></div></div>
+          <div class="setting-row"><div><h3 data-t="capture.limit"></h3><p data-t="capture.limitHint"></p></div>
+            <select class="select" data-k="storageLimitGb" data-num>
+              <option value="0" data-t="capture.unlimited"></option><option value="10">10 GB</option><option value="25">25 GB</option><option value="50">50 GB</option><option value="100">100 GB</option><option value="250">250 GB</option><option value="500">500 GB</option>
+            </select></div>
+          <div class="setting-row usage"><div class="meter"><i id="usageFill"></i></div><span class="muted small" id="usageText"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Audio settings -->
+    <section class="page" id="page-audio">
+      <div class="page-heading"><div><h1 data-t="nav.audio"></h1><p class="page-lead" data-t="audio.lead"></p></div></div>
+      <div class="settings-section">
+        <h2><span data-t="audio.system"></span><span>01</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="capture.systemAudio"></h3><p data-t="capture.systemAudioHint"></p></div><button class="switch" role="switch" data-k="systemAudio"><span></span></button></div>
+          <div class="setting-row" data-show="systemAudio"><div><h3 data-t="audio.output"></h3><p data-t="audio.outputHint"></p></div><select class="select" data-k="systemDevice" id="outputSelect"></select></div>
+          <div class="setting-row" data-show="systemAudio"><div><h3 data-t="capture.volume"></h3><div class="level"><i id="levelGame"></i></div></div>
+            <div class="slider"><input type="range" min="0" max="200" step="5" data-k="systemVolume" data-num><output class="mono"></output></div></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="capture.microphone"></span><span>02</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="audio.micInClip"></h3><p data-t="audio.micHint"></p></div><button class="switch" role="switch" data-k="microphone"><span></span></button></div>
+          <div class="setting-row" data-show="microphone"><div><h3 data-t="capture.device"></h3></div><select class="select" data-k="microphoneDevice" id="micSelect"></select></div>
+          <div class="setting-row" data-show="microphone"><div><h3 data-t="capture.volume"></h3><div class="level"><i id="levelMic"></i></div></div>
+            <div class="slider"><input type="range" min="0" max="200" step="5" data-k="microphoneVolume" data-num><output class="mono"></output></div></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="audio.tracks"></span><span>03</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="audio.separate"></h3><p data-t="audio.separateHint"></p></div><button class="switch" role="switch" data-k="separateTracks"><span></span></button></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="audio.sync"></span><span>04</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="audio.offset"></h3><p data-t="audio.offsetHint"></p></div>
+            <div class="slider wide-slider"><input type="range" min="-300" max="300" step="10" id="offset"><output class="mono" id="offsetOut"></output></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- General settings -->
+    <section class="page" id="page-general">
+      <div class="page-heading"><div><h1 data-t="nav.general"></h1><p class="page-lead" data-t="general.lead"></p></div></div>
+      <div class="settings-section">
+        <h2><span data-t="general.appearance"></span><span>01</span></h2>
+        <div class="settings-card">
+          <div class="setting-row column"><div><h3 data-t="general.theme"></h3><p data-t="general.themeHint"></p></div>
+            <div class="theme-options" data-k="theme">
+              <button data-v="system"><span class="theme-preview system"><i></i><i></i></span><span data-t="general.system"></span></button>
+              <button data-v="light"><span class="theme-preview light"><i></i><i></i></span><span data-t="general.light"></span></button>
+              <button data-v="dark"><span class="theme-preview dark"><i></i><i></i></span><span data-t="general.dark"></span></button>
+            </div></div>
+          <div class="setting-row"><div><h3 data-t="general.language"></h3></div>
+            <select class="select" data-k="language"><option value="system" data-t="general.system"></option><option value="en">English</option><option value="pl">Polski</option></select></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="general.startup"></span><span>02</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="general.startWithWindows"></h3><p data-t="general.startWithWindowsHint"></p></div><button class="switch" role="switch" data-k="startWithWindows"><span></span></button></div>
+          <div class="setting-row"><div><h3 data-t="general.startMinimized"></h3></div><button class="switch" role="switch" data-k="startMinimized"><span></span></button></div>
+          <div class="setting-row"><div><h3 data-t="general.minimizeToTray"></h3><p data-t="general.minimizeToTrayHint"></p></div><button class="switch" role="switch" data-k="minimizeToTray"><span></span></button></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <h2><span data-t="general.notifications"></span><span>03</span></h2>
+        <div class="settings-card">
+          <div class="setting-row"><div><h3 data-t="general.toast"></h3><p data-t="general.toastHint"></p></div><button class="switch" role="switch" data-k="notifications"><span></span></button></div>
+          <div class="setting-row"><div><h3 data-t="general.sound"></h3></div><button class="switch" role="switch" data-k="sound"><span></span></button></div>
+        </div>
+      </div>
+      <div class="about-hero">
+        <img src="icon.svg" alt="" width="56" height="56">
+        <div><b>moments<span class="brand-dot">.</span></b><p class="muted" data-t="general.about"></p><span class="version-pill"><span data-t="general.version"></span> <b id="version"></b></span></div>
+      </div>
+    </section>
+  </main>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+<div class="modal" id="modal" hidden><div class="modal-card"><h3 id="modalTitle"></h3><p class="muted" id="modalText"></p><input id="modalInput" maxlength="60" spellcheck="false" hidden><div class="modal-actions"><button class="button secondary" id="modalCancel"></button><button class="button primary" id="modalOk"></button></div></div></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

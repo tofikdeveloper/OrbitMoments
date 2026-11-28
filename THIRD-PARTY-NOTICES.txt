@@ -1,0 +1,13 @@
+Orbit Moments — third-party components
+
+FFmpeg (ffmpeg.exe, in the "ffmpeg" folder)
+  Used as an external program for screen capture (ddagrab / gfxcapture), encoding and muxing.
+  The bundled build is a GPL build from https://www.gyan.dev/ffmpeg/builds/ ; its license is in
+  ffmpeg\LICENSE.txt. FFmpeg source code: https://ffmpeg.org/download.html and the matching
+  release tag at https://github.com/FFmpeg/FFmpeg . Orbit Moments runs ffmpeg.exe as a separate
+  process and does not link to it.
+
+Microsoft Edge WebView2 Runtime — the app window (installed separately by Windows / the installer).
+
+Rust crates (statically linked; licenses MIT and/or Apache-2.0): wry, winit, windows, webview2-com,
+serde, serde_json and their dependencies.

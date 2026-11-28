@@ -1,0 +1,7 @@
+/target
+/work
+/installer/vendor
+/installer/Output
+*.exe
+/screenshots/*e2e-results.json
+/screenshots/Orbit-Moments-0.1-*
